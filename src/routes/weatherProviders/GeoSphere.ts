@@ -284,29 +284,26 @@ export default class GeoSphereWeatherProvider extends WeatherProvider {
 	}
 
 	/**
-	 * Grobe Zuordnung des GeoSphere-Wettersymbols (Parameter "sy", nur im Forecast
-	 * verfügbar) auf OpenWeatherMap-artige Icon-IDs, wie es die anderen Provider (siehe
-	 * DWD.ts:getOWMIconCode, OpenMeteo.ts:getWMOIconCode) auch tun.
-	 * TODO: gegen die echte GeoSphere-Symbolcodetabelle verifizieren, das hier
-	 * ist nur ein Platzhalter-Mapping.
+	 * Maps the GeoSphere weather symbol (parameter "sy", codes 1-32) to OpenWeatherMap icon IDs.
+	 * Code table published by GeoSphere:
+	 * https://github.com/Geosphere-Austria/dataset-api-docs/issues/30#issuecomment-2042539848
 	 */
 	private mapWeatherSymbol( symbol: number | null ): { icon: string; description: string } {
-		if ( symbol === null || !Number.isFinite( symbol ) ) {
-			return { icon: "01d", description: "unbekannt" };
+		if ( symbol === null || !Number.isFinite( symbol ) || symbol < 1 || symbol > 32 ) {
+			return { icon: "01d", description: "Unknown" };
 		}
-		if ( symbol <= 2 ) {
-			return { icon: "01d", description: "klar" };
-		}
-		if ( symbol <= 5 ) {
-			return { icon: "02d", description: "leicht bewölkt" };
-		}
-		if ( symbol <= 8 ) {
-			return { icon: "03d", description: "bewölkt" };
-		}
-		if ( symbol <= 12 ) {
-			return { icon: "10d", description: "Regen" };
-		}
-		return { icon: "13d", description: "Schnee" };
+		if ( symbol === 1 ) return { icon: "01d", description: "Clear" };
+		if ( symbol === 2 ) return { icon: "02d", description: "Fair" };
+		if ( symbol === 3 ) return { icon: "03d", description: "Cloudy" };
+		if ( symbol <= 5 ) return { icon: "04d", description: "Overcast" };
+		if ( symbol <= 7 ) return { icon: "50d", description: "Fog" };
+		if ( symbol <= 10 ) return { icon: "10d", description: "Rain" };
+		if ( symbol <= 13 ) return { icon: "13d", description: "Sleet" };
+		if ( symbol <= 16 ) return { icon: "13d", description: "Snow" };
+		if ( symbol <= 19 ) return { icon: "09d", description: "Rain showers" };
+		if ( symbol <= 22 ) return { icon: "13d", description: "Sleet showers" };
+		if ( symbol <= 25 ) return { icon: "13d", description: "Snow showers" };
+		return { icon: "11d", description: "Thunderstorm" };
 	}
 
 	// Grad Celsius zu Fahrenheit:
